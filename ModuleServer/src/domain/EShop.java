@@ -1,0 +1,497 @@
+package domain;
+
+import exceptions.*;
+import persistence.FilePersistenceManager;
+import persistence.PersistenceManager;
+import valueobjects.*;
+
+import java.io.IOException;
+import java.util.*;
+import java.util.stream.Collectors;
+
+public class EShop implements IEShop {
+    public ItemManager itemManager;
+    public UserManager userManager;
+
+    private PersistenceManager persistenceManager;
+    private final String itemsFile = "e_items.txt";
+    private final String customersFile = "e_customers.txt";
+    private final String employeesFile = "e_employees.txt";
+    private final String logFile = "e_logs.txt";
+    private final String bulkItemsFile = "e_bulkItems.txt";
+    User currentUser = null;
+
+    // EShop lädt die Daten von verschiedenen Dateien und speichert sie auch zurück in die richtige!
+    public EShop(String baseFilename) throws IOException {
+        this.itemManager = new ItemManager();
+        this.userManager = new UserManager(itemManager);
+        this.persistenceManager = new FilePersistenceManager();
+
+        loadData(baseFilename + "_items.txt", baseFilename + "_bulkItems.txt", baseFilename + "_employees.txt", baseFilename + "_customers.txt", baseFilename + "_logs.txt");
+    }
+
+    @Override
+    public void loadAllData() throws IOException {
+        // Aufruf der entsprechenden Methoden im EShop-Objekt auf, um die Daten zu laden
+        loadData("e_items.txt", "e_bulkItems.txt", "e_employees.txt", "e_customers.txt", "e_logs.txt");
+    }
+
+    //BulkItems werden bei jedem run in txt gespeichert (Dopplung) --> jz net mehr, da einzelne Speicherung
+    @Override
+    public void loadData(String itemsFile, String bulkItemFile, String employeesFile, String customersFile, String logFile) {
+        try {
+            itemManager.itemList = new ArrayList<>();
+            this.itemManager.setItems(persistenceManager.loadItems(itemsFile));
+            this.itemManager.setItems(persistenceManager.loadItems(bulkItemFile));
+            this.userManager.setEmployees(persistenceManager.loadEmployees(employeesFile));
+            this.userManager.setCustomers(persistenceManager.loadCustomers(customersFile));
+            this.itemManager.setLogs(persistenceManager.loadLogs(logFile));
+        } catch (IOException e) {
+            System.err.println("Fehler beim Laden der Daten: " + e.getMessage());
+        }
+    }
+
+    @Override
+    public void saveItem(Item item, String fileName) {
+        if (item instanceof BulkItem) {
+            saveBulkItem((BulkItem) item, bulkItemsFile);
+            return;
+        }
+
+        try {
+            persistenceManager.saveItem(item, fileName);
+        } catch (IOException e) {
+            System.err.println("Fehler beim Speichern des Items: " + e.getMessage());
+        }
+    }
+
+    @Override
+    public void saveBulkItem(BulkItem bulkItem, String fileName) {
+        try {
+            persistenceManager.saveBulkItem(bulkItem, fileName);
+        } catch (IOException e) {
+            System.err.println("Fehler beim Speichern des BulkItems: " + e.getMessage());
+        }
+    }
+
+    @Override
+    public void saveCustomer(Customer customer) {//exc. werfen hier aber in CUI fangen
+        try {
+            persistenceManager.saveCustomer(customer, customersFile);
+        } catch (IOException e) {
+            System.err.println("Fehler beim Speichern des Kunden: " + e.getMessage());
+        }
+    }
+
+    @Override
+    public void saveEmployee(Employee employee) {
+        try {
+            persistenceManager.saveEmployee(employee, employeesFile);
+        } catch (IOException e) {
+            System.err.println("Fehler beim Speichern des Mitarbeiter: " + e.getMessage());
+        }
+    }
+
+    @Override
+    public void saveLog(Log log) {
+        try {
+            persistenceManager.saveLog(log, logFile);
+        } catch (IOException e) {
+            System.err.println("Fehler beim Speichern der Ein/Auslagerung: " + e.getMessage());
+        }
+    }
+
+    @Override
+    public int getAvailableID(String userType) {
+        int newID;
+        List<Integer> usedIDs;
+
+        switch (userType) {
+            case "Customer":
+                newID = 10000;
+                usedIDs = userManager.getCustomerFromArrayList().stream().map(Customer::getUserID).collect(Collectors.toList());
+                break;
+            case "Employee":
+                newID = 20000;
+                usedIDs = userManager.getEmployeeFromArrayList().stream().map(Employee::getUserID).collect(Collectors.toList());
+                break;
+            case "Item":
+                newID = 1000;
+                usedIDs = itemManager.getItems().stream().map(Item::getItemID).collect(Collectors.toList());
+                break;
+            case "BulkItem":
+                newID = 2000;
+                usedIDs = itemManager.getItems().stream().filter(item -> item instanceof BulkItem).map(item -> ((BulkItem) item).getItemID()).collect(Collectors.toList());
+                break;
+            default:
+                return 0;
+        }
+
+        while (usedIDs.contains(newID)) {
+            newID++;
+        }
+        return newID;
+    }
+
+
+
+
+    @Override
+    public boolean checkRegister(String eingabeName) {
+        return userManager.checkRegister(eingabeName);
+    }
+
+    @Override
+    public void addNewItemToStock(String description, double price, int itemID, int stock, int quantity)throws ItemExistsAlreadyException {
+        Item newItem = new Item(description, price, itemID, stock, quantity);
+        storeItemAndCreateLog(itemID, stock, newItem);
+        saveItem(newItem, itemsFile);
+    }
+
+    @Override
+    public void addNewBulkItemToStock(String description, double price, int itemID, int stock, int quantity, int packSize) throws ItemExistsAlreadyException{
+        BulkItem newBulkItem = new BulkItem(description, price, itemID, stock, quantity, packSize);
+        storeItemAndCreateLog(itemID, stock, newBulkItem);
+        saveBulkItem(newBulkItem, bulkItemsFile);
+    }
+
+    @Override
+    public void storeItemAndCreateLog(int itemID, int stock, Item newItem) {
+        itemManager.addItem(newItem);
+        Date dateAddNewItem = Calendar.getInstance().getTime();
+        Log logAddItem = new Log(currentUser.getUserID(), currentUser.getUserName(), dateAddNewItem, stock, itemID);
+        addLog(logAddItem);
+        saveLog(logAddItem);
+    }
+
+    @Override
+    public void addCustomer(Customer customer) {
+        userManager.getCustomerFromArrayList().add(customer);
+    }
+
+    @Override
+    public void addEmployee(Employee employee) {
+        List<Employee> employeeList = userManager.getEmployeeFromArrayList();
+        if (!employeeList.contains(employee)) {
+            employeeList.add(employee);
+        }
+    }
+
+    @Override
+    public void addUser(User user) {
+        List<User> userList = userManager.getUserFromArrayList();
+        if (!userList.contains(user)) {
+            userList.add(user);
+        }
+    }
+
+
+    @Override
+    public boolean checkLoginCustomer(String eingabeName, String eingabePassword) {
+        if (userManager.checkLoginCustomer(eingabeName, eingabePassword)) {
+            currentUser = getUser(eingabeName);
+            return true;
+        }
+
+        return false;
+    }
+
+    @Override
+    public boolean checkLoginEmployee(String eingabeName, String eingabePassword) {
+        if (userManager.checkLoginEmployee(eingabeName, eingabePassword)) {
+            currentUser = getUser(eingabeName);
+            return true;
+        }
+
+        return false;
+    }
+
+    @Override
+    public Customer getCustomer(String eingabeName) {
+        List<Customer> customerList = userManager.getCustomerFromArrayList();
+        for (Customer customer : customerList) {
+            if (customer.getUserName().equals(eingabeName)) {
+                return customer;
+            }
+        }
+        return null;
+    }
+
+    @Override
+    public User getUser(String eingabeName) {
+        for (Employee em : userManager.employeeList) {
+            if (em.getUserName().equals(eingabeName)) {
+                return em;
+            }
+        }
+        for (Customer cu : userManager.customerList) {
+            if (cu.getUserName().equals(eingabeName)) {
+                return cu;
+            }
+        }
+        return null;
+    }
+
+    @Override
+    public Employee getEmployee(String eingabeName) {
+        List<Employee> employeeList = userManager.getEmployeeFromArrayList();
+        for (Employee employee : employeeList) {
+            if (employee.getUserName().equals(eingabeName)) {
+                return employee;
+            }
+        }
+        return null;
+    }
+
+    @Override
+    public List<Item> getItemArrayList() {
+        return itemManager.getItems();
+    }
+
+    @Override
+    public void addLog(Log log) {
+        List<Log> logList = getLogArrayList();
+        logList.add(log);
+    }
+
+    @Override
+    public List<Log> getLogArrayList() {
+        return itemManager.getLogs();
+    }
+
+
+    @Override
+    public Item getItemByID(int itemID) {
+        List<Item> itemList = getItemArrayList();
+
+        for (Item item : itemList) {
+            if (item.getItemID() == itemID) {
+                return item;
+            }
+        }
+        return null;
+    }
+
+    @Override
+    public List<Log> getLogForItem(int itemID) throws ItemDoesNotExistException {
+        List<Log> logList = getLogArrayList();
+        List<Log> logs = logList.stream()
+                .filter(logEntry -> logEntry.getLogItemID() == itemID)
+                .collect(Collectors.toList());
+
+        if (logs.isEmpty()) {
+            throw new ItemDoesNotExistException(itemID);
+        }
+
+        // Sortiere die Ein- und Auslagerungen nach dem Datum aufsteigend
+        logs.sort(Comparator.comparing(Log::getDate));
+
+        return logs;
+    }
+
+
+    @Override
+    public void registerEmployee(String name, String password) throws InvalidPasswordException, IOException {
+        if (password.length() > 10) {
+            throw new InvalidPasswordException();
+        }
+
+        int generatedUserID = getAvailableID("Employee");
+
+        Employee newEmployee = new Employee(generatedUserID, name, password);
+        User newUser = new User(generatedUserID, name, password);
+        addUser(newUser);
+        addEmployee(newEmployee);
+        saveEmployee(newEmployee);
+    }
+
+    @Override
+    public void checkItemExists(int itemID) throws ItemExistsAlreadyException {
+        List<Item> itemList = getItemArrayList();
+        for (Item item : itemList) {
+            if (item.getItemID() == itemID) {
+                throw new ItemExistsAlreadyException(itemID);
+            }
+        }
+    }
+    public void checkItemDoesNotExists(int itemID) throws ItemDoesNotExistException {
+        List<Item> itemList = getItemArrayList();
+        for (Item item : itemList) {
+            if (item.getItemID() != itemID) {
+                throw new ItemDoesNotExistException(itemID);
+            }
+        }
+    }
+
+    //extrahiert wie bei addNewItem (wie Last es gemacht hat) --> funktioniert 15.6
+    @Override
+    public void increaseStock(int itemID, int quantity)throws ItemDoesNotExistException,IllegalArgumentException  {
+        Item item = getItemByID(itemID);
+        if (item == null) {
+            throw new ItemDoesNotExistException(itemID);
+        } else if (quantity<0) {
+            throw new IllegalArgumentException("Die Menge muss positiv sein.");
+
+        }
+        item.setStock(item.getStock() + quantity);
+        changeStockAndCreateLog(itemID, quantity);
+        saveItem(item, itemsFile);
+    }
+
+    @Override
+    public void decreaseStock(int itemID, int quantity)throws ItemDoesNotExistException,IllegalArgumentException  {
+        Item item = getItemByID(itemID);
+        if (item == null) {
+            throw new ItemDoesNotExistException(itemID);
+        }
+        if (quantity < 0) {
+            throw new IllegalArgumentException("Die Menge muss positiv sein.");
+        }
+        if (item.getStock() < quantity) {
+            throw new IllegalArgumentException("Nicht genügend Bestand.");
+            //kann nicht sehen ob in GUI gefangen wird?
+        }
+        item.setStock(item.getStock() - quantity);
+        changeStockAndCreateLog(itemID, quantity);
+        saveItem(item, itemsFile);//Methode die File leert und dann gesamte ItemList  reinschreibt --> unterscheidung
+    }
+
+    @Override
+    public void changeStockAndCreateLog(int itemID, int quantity) {
+        Date dateChangeStock = Calendar.getInstance().getTime();
+        Log logChange = new Log(currentUser.getUserID(), currentUser.getUserName(), dateChangeStock, quantity, itemID);
+        addLog(logChange);
+        saveLog(logChange);
+    }
+
+    @Override
+    public User getLoggedInUser() {
+        return currentUser;
+    }
+
+    @Override
+    public void sortByID() {
+        List<Item> itemArrayList = getItemArrayList();
+        Collections.sort(itemArrayList, Comparator.comparing(Item::getDescription));
+    }
+
+    @Override
+    public void sortByDescription() {
+        List<Item> itemArrayList = getItemArrayList();
+        Collections.sort(itemArrayList, Comparator.comparing(Item::getItemID));
+
+    }
+
+    @Override
+    public String addItemToCart(Customer currentCustomer, int itemId, int inputQuantity) throws InsufficientStockException, ItemDoesNotExistException{
+        Item selectedItem = getItemByID(itemId);
+
+        if (selectedItem == null) {
+            throw new ItemDoesNotExistException(itemId);
+        }else if (inputQuantity<0) {
+        throw new IllegalArgumentException("Die Menge muss positiv sein.");
+         }
+
+        if (selectedItem instanceof BulkItem) {
+            BulkItem bulkItem = (BulkItem) selectedItem;
+            if (inputQuantity % bulkItem.getPackSize() != 0) {
+                throw new IllegalArgumentException("Die ausgewählte Menge von " + selectedItem.getDescription() + " muss ein Vielfaches der Packungsgröße sein.");
+            }
+        }
+
+        ShoppingCart cart = currentCustomer.getShoppingCart();
+        if (selectedItem.getStock() >= inputQuantity) {
+            cart.addItem(selectedItem, inputQuantity);
+            selectedItem.setQuantity(selectedItem.getQuantity() - inputQuantity); // Adjust the stock correctly
+            return inputQuantity + "x " + selectedItem.getDescription() + " wurde zum Warenkorb von " + currentCustomer.getUserName() + "hinzugefügt.";
+        } else {
+            throw new InsufficientStockException("Nicht genügend Bestand für " + selectedItem.getDescription() + ".");
+        }
+    }
+
+
+    @Override
+    public String removeItemFromShoppingCart(Customer currentCustomer, int itemId, int inputQuantity)throws ItemDoesNotExistException {
+        if (inputQuantity <= 0) {
+            throw new IllegalArgumentException("Die Menge muss positiv sein.");
+        }
+        Item selectedItem = getItemByID(itemId);
+        if (selectedItem != null) {
+            if (selectedItem instanceof BulkItem) {
+                BulkItem bulkItem = (BulkItem) selectedItem;
+                if (inputQuantity % bulkItem.getPackSize() != 0) {
+                    System.out.println("Die ausgewaehlte Menge von" + selectedItem.getDescription() + "muss ein Vielfaches der Packungsgröße sein.");
+                }
+                inputQuantity *= bulkItem.getPackSize();
+            }
+            ShoppingCart cart = currentCustomer.getShoppingCart();
+            cart.removeItem(selectedItem, inputQuantity);
+            //item.setStock(item.getStock() + inputQuantity);
+            selectedItem.setQuantity(selectedItem.getQuantity() - inputQuantity);
+            return "Der Artikel " + itemId + " wurde " + inputQuantity + " mal aus dem Warenkorb von " + currentCustomer.getUserName() + " entfernt.";
+
+        } else {
+            return "Der Artikel " + itemId + " ist nicht im Warenkorb von " + currentCustomer.getUserName() + " vorhanden.";
+        }
+    }
+
+    public void clearCart(Customer currentCustomer) throws ShoppingCartIsEmpty {
+        ShoppingCart cart = currentCustomer.getShoppingCart();
+        if (cart.getShoppingCartItems().isEmpty()) {
+            throw new ShoppingCartIsEmpty();
+        }
+
+        List<Item> itemList = getItemArrayList();
+
+        for (Item item : itemList) {
+            int itemQuantity = cart.deleteItem(item);
+            item.addQuantity(itemQuantity);
+        }
+    }
+
+
+    @Override
+    public Bill checkoutShoppingCart(Customer currentCustomer) throws ShoppingCartIsEmpty {
+        Bill bill;
+        ShoppingCart cart = currentCustomer.getShoppingCart();
+
+        Map<Item, Integer> items = cart.getShoppingCartItems();
+
+        if (items.isEmpty()) {
+            throw new ShoppingCartIsEmpty();
+        }
+
+        try {
+
+            bill = new Bill(currentCustomer, new Date());
+            String paidItems = currentCustomer.getShoppingCart().getShoppingCartItems().toString();
+            bill.setPaidItems(paidItems);
+            bill.setTotalPrice((float) currentCustomer.getShoppingCart().getPrice());
+            currentCustomer.getShoppingCart().getShoppingCartItems().forEach((item, quantity) ->
+
+            {
+                try {
+                    decreaseStock(item.getItemID(), quantity);
+                } catch (ItemDoesNotExistException ex) {
+                    System.err.println(ex.getMessage());
+                } catch (IllegalArgumentException exBestand){//Frage weil gelb
+                    System.err.println(exBestand.getMessage());
+                }
+            });
+
+            Date dateCheckout = Calendar.getInstance().getTime();
+
+            for (Map.Entry<Item, Integer> entry : cart.getShoppingCartItems().entrySet()) {
+                Item item = entry.getKey();
+                int quantity = entry.getValue();
+                Log logCheckout = new Log(currentUser.getUserID(), currentUser.getUserName(), dateCheckout, quantity, item.getItemID());
+                addLog(logCheckout);
+                saveLog(logCheckout);
+                clearCart(currentCustomer);
+            }
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+        return bill;
+    }
+}
