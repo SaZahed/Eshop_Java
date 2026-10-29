@@ -1,4 +1,1 @@
-Nisreen Hakari,
-Kim Geestmann,
-Sarah Zahed
-test
+Repo/Version, die ich unziped habe und für Github vorbereite
