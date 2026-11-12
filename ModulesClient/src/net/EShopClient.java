@@ -200,12 +200,12 @@ public class EShopClient implements IEShop {
     }
 
     @Override
-    public void sortByID() {
+    public void sortByDescription() {
 
     }
 
     @Override
-    public void sortByDescription() {
+    public void sortById() {
 
 
     }

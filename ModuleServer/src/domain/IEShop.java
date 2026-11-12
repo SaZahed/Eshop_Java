@@ -71,9 +71,9 @@ public interface IEShop {
 
     User getLoggedInUser();
 
-    void sortByID();
-
     void sortByDescription();
+
+    void sortById();
 
     String addItemToCart(Customer currentCustomer, int itemId, int inputQuantity)throws InsufficientStockException,ItemDoesNotExistException;
 

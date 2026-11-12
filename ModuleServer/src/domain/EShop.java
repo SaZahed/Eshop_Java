@@ -101,6 +101,22 @@ public class EShop implements IEShop {
         }
     }
 
+    /**
+     * Ermittelt die nächste freie ID für den angegebenen Typ.
+     * Zunächst werden alle vorhandenen Objekte des jeweiligen Typs aus
+     * der entsprechenden Liste geholt. Mithilfe von stream() und map()
+     * werden daraus die IDs extrahiert und mit collect() in einer
+     * neuen Liste (usedIDs) gesammelt.
+     *
+     * Anschließend wird mit contains() geprüft, ob die Start-ID bereits
+     * vergeben ist. Solange dies der Fall ist, wird die ID um 1 erhöht.
+     * Sobald eine freie ID gefunden wurde, wird diese zurückgegeben.
+     *
+     * Bei einem unbekannten Typ wird 0 zurückgegeben.
+     *
+     * @param userType Typ des Objekts (Customer, Employee, Item, BulkItem)
+     * @return nächste freie ID
+     */
     @Override
     public int getAvailableID(String userType) {
         int newID;
@@ -370,13 +386,13 @@ public class EShop implements IEShop {
     }
 
     @Override
-    public void sortByID() {
+    public void sortByDescription() {
         List<Item> itemArrayList = getItemArrayList();
         Collections.sort(itemArrayList, Comparator.comparing(Item::getDescription));
     }
 
     @Override
-    public void sortByDescription() {
+    public void sortById() {
         List<Item> itemArrayList = getItemArrayList();
         Collections.sort(itemArrayList, Comparator.comparing(Item::getItemID));
 

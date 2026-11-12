@@ -4,6 +4,7 @@ public class Customer extends User {
     // specific attributes
     private Address address;
     private ShoppingCart shoppingCart;
+
     public Customer(int userID, String name, String password, Address address){
         super(userID, name, password);
         this.address = address;

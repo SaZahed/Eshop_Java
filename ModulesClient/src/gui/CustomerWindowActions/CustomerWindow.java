@@ -3,8 +3,6 @@ package gui.CustomerWindowActions;
 import gui.GUI;
 import gui.ItemTableModel;
 import domain.EShop;
-import valueobjects.Customer;
-import valueobjects.User;
 
 import javax.swing.*;
 import java.awt.*;
@@ -57,9 +55,9 @@ public class CustomerWindow extends JFrame implements ActionListener {
             String selectedOption = (String) comboBox.getSelectedItem();
 
             if (selectedOption.equals("Alphabetisch")) {
-                eShop.sortByDescription();
+                eShop.sortById();
             } else if (selectedOption.equals("Nach ID")) {
-                eShop.sortByID();
+                eShop.sortByDescription();
             }
             itemTableModel.setItemList(eShop.getItemArrayList());
         });

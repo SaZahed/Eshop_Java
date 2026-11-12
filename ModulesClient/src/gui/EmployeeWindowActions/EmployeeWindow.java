@@ -68,9 +68,9 @@ public class EmployeeWindow extends JFrame implements ActionListener {
             String selectedOption = (String) comboBox.getSelectedItem();
 
             if (selectedOption.equals("Alphabetisch")) {
-                eShop.sortByDescription();
+                eShop.sortById();
             } else if (selectedOption.equals("Nach ID")) {
-                eShop.sortByID();
+                eShop.sortByDescription();
             }
             itemTableModel.setItemList(eShop.getItemArrayList());
         });

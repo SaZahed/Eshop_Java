@@ -109,7 +109,7 @@ public class GUI extends JFrame {
         JScrollPane scrollPane = new JScrollPane(items);
         panel.add(scrollPane, BorderLayout.CENTER);
 
-        String[] sortOptions = {"Alphabetisch", "Nach ID"};
+        String[] sortOptions = {"Nach ID", "Alphabetisch"};
         JComboBox<String> chosenSort = new JComboBox<>(sortOptions);
         JLabel labelSort = new JLabel("Sortieren nach: ");
         chosenSort.addActionListener(event -> {

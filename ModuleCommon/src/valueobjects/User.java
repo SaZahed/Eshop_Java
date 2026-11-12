@@ -6,6 +6,7 @@ public class User {
     protected int userID;
     protected String name;
     protected String password;//muss private
+
     public User(int userID, String name, String password) {
         this.userID = userID;
         this.name = name;

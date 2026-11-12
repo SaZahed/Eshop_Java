@@ -9,33 +9,36 @@ import java.util.*;
 
 
 public class CUI {
-    EShop e;
+    EShop e; //Referenz auf Eshop Objekt
+
+    //Referenzen auf aktuell angemeldeten Personen
     Employee currentEmployee = null;
     Customer currentCustomer = null;
     User currentUser = null;
 
+    //Konstruktor, der ein eshop Objekt erstellt
     public CUI(String baseFilename) throws IOException {
         e = new EShop(baseFilename);
     }
     public static void main(String[] args) throws IOException {
         CUI cui = new CUI("e");
-        cui.run();
+        cui.run();//Programmeinstieg
     }
-
 
     public void run() {
         Scanner scanner1 = new Scanner(System.in);
-        boolean continueRunning = true;
+        boolean continueRunning = true; //bleibt immer auf true momentan
 
         while (continueRunning) {
             try {
+                //Standard Text der im Hauptmenü ausgegeben wird
                 System.out.println("Willkommen! --------- Bitte treffen Sie eine Auswahl");
                 System.out.println("Registrieren: 1");
                 System.out.println("Einloggen: 2");
                 System.out.println("Artikel anzeigen: 3");
                 System.out.print("> ");
 
-                int number = scanner1.nextInt();
+                int number = scanner1.nextInt(); //user input für Auswahl im Hauptmenü
                 scanner1.nextLine();
 
                 switch (number) {
@@ -49,21 +52,19 @@ public class CUI {
                         listItemsUser();
                         break;
                     default:
-                        throw new MenuException();
+                        throw new MenuException(); //exception werfen, die zahleneingaben nach 4 z.B auffängt
                 }
             } catch (MenuException e) {
                 System.out.println( e.getMessage());
             } catch (InputMismatchException e) {
-                System.err.println("Fehler: Bitte geben Sie eine gültige Option ein.");
-                 //Um den Scanner zu leeren
-                scanner1.nextLine();
+                System.err.println("Fehler: Bitte geben Sie eine gültige Option ein.");//exception ausgelöst durch Texteingabe statt Zahl
+                scanner1.nextLine();//räumt im zweiten Fall die fehlerhafte Eingabezeile auf, damit die Schleife erneut fragen kann.
             }
         }
     }
     public void registerUser() {
         Scanner scannerRegister = new Scanner(System.in);
 
-        // todo: nicht in CUI!
         int generatedCustomerID = e.getAvailableID("Customer");//beginnt bei 24?
 
         String eingabeName = null;
@@ -88,11 +89,6 @@ public class CUI {
             int eingabeHausnummer = scannerRegister.nextInt();
             scannerRegister.nextLine();
 
-//        catch(NumberFormatException n){
-//            System.err.println("Ungültige Eingabe! Bitte geben Sie eine gueltige Hausnummer ein.");
-//            run();
-//        }
-
         System.out.println("Stadt: ");
         String eingabeStadt = scannerRegister.nextLine();
 
@@ -100,7 +96,7 @@ public class CUI {
         int eingabePostleitzahl = scannerRegister.nextInt();
         scannerRegister.nextLine();
 
-        System.out.println("Enter country:");
+        System.out.println("Land:");
         String eingabeLand = scannerRegister.nextLine();
 
         boolean alreadyRegistered = e.checkRegister(eingabeName);
@@ -111,6 +107,7 @@ public class CUI {
             Address addressRegister = new Address(eingabeStrasse, eingabeHausnummer, eingabeStadt, eingabePostleitzahl, eingabeLand);
 
             Customer customer = new Customer(generatedCustomerID, eingabeName, eingabePassword, addressRegister);
+            //Sowohl customer als auch user Speicherung
             e.addCustomer(customer);
             e.saveCustomer(customer);
             User user = new User(generatedCustomerID, eingabeName, eingabePassword);
@@ -143,7 +140,6 @@ public class CUI {
                 break;
             }
         }
-
         employeeMenu();
     }
 
@@ -172,7 +168,7 @@ public class CUI {
                 System.err.println("Falsche Logindaten!");
                 run();
             }
-            customerMenu();
+            //customerMenu();
         } else if (loginType == 2) {
             boolean erfolg = e.checkLoginEmployee(eingabeName, eingabePassword);
             if (erfolg) {
@@ -184,6 +180,9 @@ public class CUI {
                 System.err.println("Falsche Logindaten!");
                 run();
             }
+        }else{
+            System.err.println("Ungültige Eingabe; bitte nur 1 oder 2 eingeben");
+            run();
         }
     }
     private void employeeMenu() {
@@ -368,9 +367,9 @@ public class CUI {
         System.out.print("> ");
 
         Scanner cuMenu = new Scanner(System.in);
-        String eingabeuMenu = cuMenu.nextLine();
+        String auswahl = cuMenu.nextLine();
 
-        switch (Integer.valueOf(eingabeuMenu)) {
+        switch (Integer.valueOf(auswahl)) {
             case 1:
                 System.out.println("Sie wurden abgemeldet und kommen wieder zum Hauptmenü!");
                 run();
@@ -394,10 +393,10 @@ public class CUI {
                 listItemsCustomer();
             default:
                 System.err.println("Ungültige Eingabe!");
-                employeeMenu();
+                customerMenu();
                 break;
         }
-        run();
+        customerMenu();
         } catch (NumberFormatException excepCusMenu){
             System.err.println("Ungueltige Eingabe! Bitte waehlen Sie eine gueltige Option ein.");
             employeeMenu();
@@ -529,31 +528,27 @@ public class CUI {
     }
 
     public void listItemsUser() {
-        Scanner artDerAuflistung2 = new Scanner(System.in);
+        Scanner sortierung = new Scanner(System.in);
     try {
         System.out.println("Bitte wählen Sie eine Option:");
         System.out.println("1. Artikel nach Beschreibung anzeigen");
         System.out.println("2. Artikel nach Artikelnummer anzeigen");
         System.out.print("> ");
 
-        int option = artDerAuflistung2.nextInt();
+        int option = sortierung.nextInt();
 
-        List<Item> itemArrayList = e.getItemArrayList();
+        List<Item> itemArrayList = e.getItemArrayList(); //über eshop Objekt wird die Liste geholt und in einer neuen Liste gespeichert
 
         switch (option) {
             case 1:
                 // Artikel nach Beschreibung sortieren und anzeigen
-                e.sortByID();
-                itemArrayList.forEach(System.out::println);
-//                Collections.sort(itemArrayList, Comparator.comparing(Item::getDescription));
-//                itemArrayList.forEach(System.out::println);
+                e.sortByDescription();
+                itemArrayList.forEach(System.out::println); //Kurzschreibweise um for schleife zu umgehen
                 break;
             case 2:
-                e.sortByDescription();
+                e.sortById();
                 itemArrayList.forEach(System.out::println);
                 // Artikel nach Artikelnummer sortieren und anzeigen
-//                Collections.sort(itemArrayList, Comparator.comparing(Item::getItemID));
-//                itemArrayList.forEach(System.out::println);
                 break;
             default:
                 throw new IllegalArgumentException("Ungültige Option! Bitte versuchen Sie es erneut.");
