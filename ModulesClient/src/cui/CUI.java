@@ -122,17 +122,17 @@ public class CUI {
         Scanner registerEmployee = new Scanner(System.in);
 
         System.out.println("Geben Sie den Namen des Mitarbeiters ein:");
-        String eingabeName = registerEmployee.nextLine();
+        String name = registerEmployee.nextLine();
 
-        String eingabePassword;
-        while (true) {
+        String password;
+        while (true) { //wird false beim auslösen der IOException exceptions und bei erfolgreicher Passworteingabe
             System.out.println("Geben Sie das Passwort des Mitarbeiters ein (nicht länger als 10 Stellen):");
-            eingabePassword = registerEmployee.nextLine();
+            password = registerEmployee.nextLine();
 
             try {
-                e.registerEmployee(eingabeName, eingabePassword);
-                System.out.println("Employee " + eingabeName + " wurde erfolgreich registriert.");
-                break; // Erfolgreiche Registrierung, Schleife beenden
+                e.registerEmployee(name, password);
+                System.out.println("Employee " + name + " wurde erfolgreich registriert.");
+                break;
             } catch (InvalidPasswordException ex) {
                 System.err.println("Fehler: " + ex.getMessage());
             } catch (IOException ex) {
@@ -144,41 +144,41 @@ public class CUI {
     }
 
     public void login() {// mit Unterscheidung Employee und Customer
-        Scanner scanner2 = new Scanner(System.in);
+        Scanner loginScanner = new Scanner(System.in);
 
         System.out.println("Möchten Sie sich als Kunde einlogin (1) oder als Mitarbeiter einlogin (2)?");
         System.out.print("> ");
-        int loginType = scanner2.nextInt();
-        scanner2.nextLine();
+        int loginType = loginScanner.nextInt();
+        loginScanner.nextLine();
         System.out.println("Bitte geben Sie Ihren Namen ein:");
         System.out.print("> ");
-        String eingabeName = scanner2.nextLine();
+        String name = loginScanner.nextLine();
         System.out.println("Bitte geben Sie Ihr Passwort ein:");
         System.out.print("> ");
-        String eingabePassword = scanner2.nextLine();
+        String password = loginScanner.nextLine();
 
         if (loginType == 1) {
-            boolean erfolg = e.checkLoginCustomer(eingabeName, eingabePassword);
+            boolean erfolg = e.checkLoginCustomer(name, password);
             if (erfolg) {
                 System.out.println("Sie sind als Kunde eingeloggt.");
-                currentCustomer = e.getCustomer(eingabeName);
+                currentCustomer = e.getCustomer(name);
                 currentUser = e.getLoggedInUser();
                 customerMenu();
             } else {
                 System.err.println("Falsche Logindaten!");
-                run();
+                login();
             }
             //customerMenu();
         } else if (loginType == 2) {
-            boolean erfolg = e.checkLoginEmployee(eingabeName, eingabePassword);
+            boolean erfolg = e.checkLoginEmployee(name, password);
             if (erfolg) {
                 System.out.println("Sie sind als Mitarbeiter eingeloggt.");
-                currentEmployee = e.getEmployee(eingabeName);
+                currentEmployee = e.getEmployee(name);
                 currentUser = e.getLoggedInUser();
                 employeeMenu();
             } else {
                 System.err.println("Falsche Logindaten!");
-                run();
+                login();
             }
         }else{
             System.err.println("Ungültige Eingabe; bitte nur 1 oder 2 eingeben");
@@ -199,9 +199,9 @@ public class CUI {
         Scanner miMenu = new Scanner(System.in);
         System.out.println("Bitte wählen Sie eine Option");
         System.out.print("> ");
-        String eingabemiMenu = miMenu.nextLine();
+        String menuOption = miMenu.nextLine();
 
-        switch (Integer.valueOf(eingabemiMenu)) {
+        switch (Integer.valueOf(menuOption)) {
             case 1:
                 System.out.println("Sie wurden abgemeldet und werden zur Satrtseite weitergeleitet!");
                 run();
@@ -414,28 +414,28 @@ public class CUI {
             }
             customerMenu();
     }
-
+    // TODO HIER STEHEN GEBLIEBEN MIT REVIEW
     public void addItemToCart() {
         try {
             System.out.println("Welchen Artikel möchten Sie hinzufügen? Bitte geben Sie die ID ein.");
             System.out.println(e.getItemArrayList());
             System.out.print("> ");
-            Scanner scannerAddItem = new Scanner(System.in);
-            int inputAddItem = Integer.parseInt(scannerAddItem.nextLine());
+            Scanner itemToAdd = new Scanner(System.in);
+            int item = Integer.parseInt(itemToAdd.nextLine());
 
-            Item selectedItem = e.getItemByID(inputAddItem);
+            Item selectedItem = e.getItemByID(item);
 
             if (selectedItem == null) {
-                System.out.println("Artikel mit ID " + inputAddItem + " nicht gefunden.");
+                System.out.println("Artikel mit ID " + item + " nicht gefunden.");
                 return;
             }
 
             System.out.println("Bitte geben Sie die Menge ein:");
             System.out.print("> ");
-            int inputQuantity = scannerAddItem.nextInt();
-            scannerAddItem.nextLine();
+            int quantity = itemToAdd.nextInt();
+            itemToAdd.nextLine();
 
-            String result = e.addItemToCart(currentCustomer, inputAddItem, inputQuantity);
+            String result = e.addItemToCart(currentCustomer, item, quantity);
             System.out.println(result);
 
         } catch (NumberFormatException | InputMismatchException ex) {
@@ -517,6 +517,14 @@ public class CUI {
             customerMenu();
     }
 
+    /**
+     * 3 verschiedene listItems Methoden aus folgendem Grund
+     * listItemsUser()  enthält die eigentliche Logik zum Sortieren und verarbeitet den Input richtig
+     * listItemsEmployee() ruft die allgemeine Methode auf und leitet danach richtig an das employee menü weiter
+     * listItemsCustomer() tut das selbe, unterschied leitet an customermenü weiter
+     * somit können in beiden menüs die methode verwendet werden und anschließend richtig weitergeleitet werden
+     */
+
     public void listItemsEmployee() {
         try {
             listItemsUser();
@@ -528,14 +536,14 @@ public class CUI {
     }
 
     public void listItemsUser() {
-        Scanner sortierung = new Scanner(System.in);
+        Scanner sortedItems = new Scanner(System.in);
     try {
         System.out.println("Bitte wählen Sie eine Option:");
         System.out.println("1. Artikel nach Beschreibung anzeigen");
         System.out.println("2. Artikel nach Artikelnummer anzeigen");
         System.out.print("> ");
 
-        int option = sortierung.nextInt();
+        int option = sortedItems.nextInt();
 
         List<Item> itemArrayList = e.getItemArrayList(); //über eshop Objekt wird die Liste geholt und in einer neuen Liste gespeichert
 

@@ -113,7 +113,6 @@ public class EShop implements IEShop {
      * Sobald eine freie ID gefunden wurde, wird diese zurückgegeben.
      *
      * Bei einem unbekannten Typ wird 0 zurückgegeben.
-     *
      * @param userType Typ des Objekts (Customer, Employee, Item, BulkItem)
      * @return nächste freie ID
      */
@@ -203,9 +202,9 @@ public class EShop implements IEShop {
 
 
     @Override
-    public boolean checkLoginCustomer(String eingabeName, String eingabePassword) {
-        if (userManager.checkLoginCustomer(eingabeName, eingabePassword)) {
-            currentUser = getUser(eingabeName);
+    public boolean checkLoginCustomer(String name, String password) {
+        if (userManager.checkLoginCustomer(name, password)) {
+            currentUser = getUser(name);
             return true;
         }
 
@@ -213,9 +212,9 @@ public class EShop implements IEShop {
     }
 
     @Override
-    public boolean checkLoginEmployee(String eingabeName, String eingabePassword) {
-        if (userManager.checkLoginEmployee(eingabeName, eingabePassword)) {
-            currentUser = getUser(eingabeName);
+    public boolean checkLoginEmployee(String name, String password) {
+        if (userManager.checkLoginEmployee(name, password)) {
+            currentUser = getUser(name);
             return true;
         }
 
@@ -234,14 +233,14 @@ public class EShop implements IEShop {
     }
 
     @Override
-    public User getUser(String eingabeName) {
+    public User getUser(String name) {
         for (Employee em : userManager.employeeList) {
-            if (em.getUserName().equals(eingabeName)) {
+            if (em.getUserName().equals(name)) {
                 return em;
             }
         }
         for (Customer cu : userManager.customerList) {
-            if (cu.getUserName().equals(eingabeName)) {
+            if (cu.getUserName().equals(name)) {
                 return cu;
             }
         }
@@ -384,42 +383,77 @@ public class EShop implements IEShop {
     public User getLoggedInUser() {
         return currentUser;
     }
-
+    /**
+     * Sortiert die Artikelliste alphabetisch nach der Beschreibung der Artikel.
+     * Dazu wird die Artikelliste zunächst abgerufen und anschließend mit
+     * Collections.sort() sortiert. Comparator.comparing() legt fest, dass
+     * die Methode getDescription() jedes Artikels als Vergleichskriterium
+     * verwendet wird.
+     */
     @Override
     public void sortByDescription() {
         List<Item> itemArrayList = getItemArrayList();
         Collections.sort(itemArrayList, Comparator.comparing(Item::getDescription));
     }
-
+    /**
+     * Sortiert die Artikelliste aufsteigend nach der Artikelnummer.
+     * Dazu wird die Artikelliste zunächst abgerufen und anschließend mit
+     * Collections.sort() sortiert. Comparator.comparing() legt fest, dass
+     * die Methode getItemID() jedes Artikels als Vergleichskriterium
+     * verwendet wird.
+     */
     @Override
     public void sortById() {
         List<Item> itemArrayList = getItemArrayList();
         Collections.sort(itemArrayList, Comparator.comparing(Item::getItemID));
 
     }
-
+    /**
+     * Fügt einem Kunden einen ausgewählten Artikel in der gewünschten Menge
+     * zum Warenkorb hinzu.
+     *
+     * Zunächst wird der Artikel anhand seiner ID gesucht und überprüft,
+     * ob er existiert und die angegebene Menge gültig ist.
+     *
+     * Handelt es sich um ein BulkItem, wird zusätzlich geprüft, ob die
+     * gewünschte Menge ein Vielfaches der Packungsgröße ist.
+     *
+     * Anschließend wird der Warenkorb des Kunden abgerufen und geprüft,
+     * ob genügend Artikel auf Lager sind. Ist ausreichend Bestand vorhanden,
+     * wird der Artikel mit der gewünschten Menge zum Warenkorb hinzugefügt
+     * und der Lagerbestand entsprechend reduziert.
+     *
+     * Zum Schluss wird eine Erfolgsmeldung zurückgegeben.
+     *
+     * @param currentCustomer Kunde, dessen Warenkorb befüllt werden soll
+     * @param itemId ID des gewünschten Artikels
+     * @param quantity gewünschte Anzahl des Artikels
+     * @return Erfolgsmeldung über das Hinzufügen des Artikels
+     * @throws InsufficientStockException wenn nicht genügend Artikel auf Lager sind
+     * @throws ItemDoesNotExistException wenn der Artikel nicht gefunden wird
+     */
     @Override
-    public String addItemToCart(Customer currentCustomer, int itemId, int inputQuantity) throws InsufficientStockException, ItemDoesNotExistException{
+    public String addItemToCart(Customer currentCustomer, int itemId, int quantity) throws InsufficientStockException, ItemDoesNotExistException{
         Item selectedItem = getItemByID(itemId);
 
         if (selectedItem == null) {
             throw new ItemDoesNotExistException(itemId);
-        }else if (inputQuantity<0) {
+        }else if (quantity<=0) {
         throw new IllegalArgumentException("Die Menge muss positiv sein.");
          }
 
         if (selectedItem instanceof BulkItem) {
-            BulkItem bulkItem = (BulkItem) selectedItem;
-            if (inputQuantity % bulkItem.getPackSize() != 0) {
+            BulkItem bulkItem = (BulkItem) selectedItem; //casting, um Zugriff auf getPackSize() zu haben
+            if (quantity % bulkItem.getPackSize() != 0) {
                 throw new IllegalArgumentException("Die ausgewählte Menge von " + selectedItem.getDescription() + " muss ein Vielfaches der Packungsgröße sein.");
             }
         }
 
         ShoppingCart cart = currentCustomer.getShoppingCart();
-        if (selectedItem.getStock() >= inputQuantity) {
-            cart.addItem(selectedItem, inputQuantity);
-            selectedItem.setQuantity(selectedItem.getQuantity() - inputQuantity); // Adjust the stock correctly
-            return inputQuantity + "x " + selectedItem.getDescription() + " wurde zum Warenkorb von " + currentCustomer.getUserName() + "hinzugefügt.";
+        if (selectedItem.getStock() >= quantity) {
+            cart.addItem(selectedItem, quantity);
+            selectedItem.setQuantity(selectedItem.getQuantity() - quantity); // Adjust the stock correctly
+            return quantity + "x " + selectedItem.getDescription() + " wurde zum Warenkorb von " + currentCustomer.getUserName() + "hinzugefügt.";
         } else {
             throw new InsufficientStockException("Nicht genügend Bestand für " + selectedItem.getDescription() + ".");
         }

@@ -23,3 +23,4 @@ ITEM,KatzeMeow,10.0,1000,7,-1
 ITEM,KatzeMeow,10.0,1000,5,-1
 ITEM,Laptop,99.99,1001,8,-2
 ITEM,Smartphone,699.99,1002,17,-5
+ITEM,Kalender,5.0,1009,45,-1
