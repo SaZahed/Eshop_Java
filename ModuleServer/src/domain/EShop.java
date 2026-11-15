@@ -331,10 +331,15 @@ public class EShop implements IEShop {
     }
     public void checkItemDoesNotExists(int itemID) throws ItemDoesNotExistException {
         List<Item> itemList = getItemArrayList();
+        boolean itemExists = false;
         for (Item item : itemList) {
-            if (item.getItemID() != itemID) {
-                throw new ItemDoesNotExistException(itemID);
+            if (item.getItemID() == itemID) {
+                itemExists = true;
+                break;
             }
+        }
+        if (!itemExists){
+            throw new ItemDoesNotExistException(itemID);
         }
     }
 
@@ -461,24 +466,24 @@ public class EShop implements IEShop {
 
 
     @Override
-    public String removeItemFromShoppingCart(Customer currentCustomer, int itemId, int inputQuantity)throws ItemDoesNotExistException {
-        if (inputQuantity <= 0) {
+    public String removeItemFromShoppingCart(Customer currentCustomer, int itemId, int quantity)throws ItemDoesNotExistException {
+        if (quantity <= 0) {
             throw new IllegalArgumentException("Die Menge muss positiv sein.");
         }
         Item selectedItem = getItemByID(itemId);
         if (selectedItem != null) {
             if (selectedItem instanceof BulkItem) {
                 BulkItem bulkItem = (BulkItem) selectedItem;
-                if (inputQuantity % bulkItem.getPackSize() != 0) {
+                if (quantity % bulkItem.getPackSize() != 0) { //nur wenn die ausgewählte menge durch die Packsize teilbar ist erfolg
                     System.out.println("Die ausgewaehlte Menge von" + selectedItem.getDescription() + "muss ein Vielfaches der Packungsgröße sein.");
                 }
-                inputQuantity *= bulkItem.getPackSize();
+                quantity *= bulkItem.getPackSize();
             }
             ShoppingCart cart = currentCustomer.getShoppingCart();
-            cart.removeItem(selectedItem, inputQuantity);
-            //item.setStock(item.getStock() + inputQuantity);
-            selectedItem.setQuantity(selectedItem.getQuantity() - inputQuantity);
-            return "Der Artikel " + itemId + " wurde " + inputQuantity + " mal aus dem Warenkorb von " + currentCustomer.getUserName() + " entfernt.";
+            cart.removeItem(selectedItem, quantity);
+            //item.setStock(item.getStock() + quantity);
+            selectedItem.setQuantity(selectedItem.getQuantity() - quantity);
+            return "Der Artikel " + itemId + " wurde " + quantity + " mal aus dem Warenkorb von " + currentCustomer.getUserName() + " entfernt.";
 
         } else {
             return "Der Artikel " + itemId + " ist nicht im Warenkorb von " + currentCustomer.getUserName() + " vorhanden.";

@@ -450,33 +450,40 @@ public class CUI {
     }
 
     public void removeItemFromCart() {
-        Scanner scannerRemoveItem = new Scanner(System.in);
+        Scanner itemToRemove = new Scanner(System.in);
         ShoppingCart cart = currentCustomer.getShoppingCart();
+        boolean exceptionCondition = false;
 
-        try {
-            System.out.println("Artikel im Warenkorb von " + currentCustomer.getUserName() + ":");
-            printItems(cart.getShoppingCartItems());
+        while(!exceptionCondition){
+            try {
+                System.out.println("Artikel im Warenkorb von " + currentCustomer.getUserName() + ":");
+                printItems(cart.getShoppingCartItems());
 
-            System.out.println("Welchen Artikel möchten Sie entfernen? Bitte geben Sie die ID ein.");
-            int inputID = Integer.parseInt(scannerRemoveItem.nextLine());
+                System.out.println("Welchen Artikel möchten Sie entfernen? Bitte geben Sie die ID ein.");
+                int id = Integer.parseInt(itemToRemove.nextLine());
 
-            System.out.println("Wie viele möchten Sie entfernen?");
-            int inputQuantity = Integer.parseInt(scannerRemoveItem.nextLine());
+                System.out.println("Wie viele möchten Sie entfernen?");
+                int quantity = Integer.parseInt(itemToRemove.nextLine());
 
-            e.checkItemDoesNotExists(inputID);
+                e.checkItemDoesNotExists(id);
 
-            String result = e.removeItemFromShoppingCart(currentCustomer, inputID, inputQuantity);
-            System.out.println(result);
-        } catch (NumberFormatException ex) {
-            System.err.println("Ungültige Eingabe! Bitte geben Sie eine gültige Zahl ein.");
-            removeItemFromCart();
-        } catch (IllegalArgumentException ex) {
-            System.err.println(ex.getMessage());
-            removeItemFromCart();
-        } catch (ItemDoesNotExistException ex) {
-            System.err.println(ex.getMessage());
+                String result = e.removeItemFromShoppingCart(currentCustomer, id, quantity);
+                System.out.println(result);
+                exceptionCondition = true;
+            } catch (NumberFormatException ex) {
+                System.err.println("Ungültige Eingabe! Bitte geben Sie eine gültige Zahl ein.");
+                // removeItemFromCart(); //rekusiver Aufruf; ggf eine while schleife zur überprüfung
+                //exceptionCondition = true;
+            } catch (IllegalArgumentException ex) {
+                System.err.println(ex.getMessage());
+                //removeItemFromCart(); //rekusiver Aufruf
+                //exceptionCondition = true;
+            } catch (ItemDoesNotExistException ex) {
+                System.err.println(ex.getMessage());
+                exceptionCondition = true;
+            }
+
         }
-
         customerMenu();
     }
 
