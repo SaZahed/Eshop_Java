@@ -152,8 +152,8 @@ public class EShop implements IEShop {
 
 
     @Override
-    public boolean checkRegister(String eingabeName) {
-        return userManager.checkRegister(eingabeName);
+    public boolean checkRegister(String name) {
+        return userManager.checkRegister(name);
     }
 
     @Override

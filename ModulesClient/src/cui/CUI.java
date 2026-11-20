@@ -26,7 +26,7 @@ public class CUI {
     }
 
     public void run() {
-        Scanner scanner1 = new Scanner(System.in);
+        Scanner mainMenuOption = new Scanner(System.in);
         boolean continueRunning = true; //bleibt immer auf true momentan
 
         while (continueRunning) {
@@ -38,10 +38,10 @@ public class CUI {
                 System.out.println("Artikel anzeigen: 3");
                 System.out.print("> ");
 
-                int number = scanner1.nextInt(); //user input für Auswahl im Hauptmenü
-                scanner1.nextLine();
+                int userChoice = mainMenuOption.nextInt(); //user input für Auswahl im Hauptmenü
+                mainMenuOption.nextLine();
 
-                switch (number) {
+                switch (userChoice) {
                     case 1:
                         registerUser();
                         break;
@@ -58,61 +58,61 @@ public class CUI {
                 System.out.println( e.getMessage());
             } catch (InputMismatchException e) {
                 System.err.println("Fehler: Bitte geben Sie eine gültige Option ein.");//exception ausgelöst durch Texteingabe statt Zahl
-                scanner1.nextLine();//räumt im zweiten Fall die fehlerhafte Eingabezeile auf, damit die Schleife erneut fragen kann.
+                mainMenuOption.nextLine();//räumt im zweiten Fall die fehlerhafte Eingabezeile auf, damit die Schleife erneut fragen kann.
             }
         }
     }
     public void registerUser() {
-        Scanner scannerRegister = new Scanner(System.in);
+        Scanner dataToRegister = new Scanner(System.in);
 
         int generatedCustomerID = e.getAvailableID("Customer");//beginnt bei 24?
 
-        String eingabeName = null;
+        String userName = null;
         try{
             System.out.println("Bitte geben Sie Ihren Namen ein");
-            eingabeName = scannerRegister.nextLine();
+            userName = dataToRegister.nextLine();
 
         } catch (IllegalArgumentException haha) {
             System.err.println("Ungültige Eingabe! Bitte geben Sie keine Zahlen ein.");
             run();
         }
-        String eingabePassword = null;
+        String userPassword = null;
         System.out.println("Bitte geben Sie ihr gewuenschtes Passwort ein");
-        eingabePassword = scannerRegister.nextLine();
+        userPassword = dataToRegister.nextLine();
 
         System.out.println("Bitte geben Sie ihre Adresse ein");
         System.out.println("Straße: ");
-        String eingabeStrasse = scannerRegister.nextLine();
+        String userStreet = dataToRegister.nextLine();
 
 
             System.out.println("Hausnummer: ");
-            int eingabeHausnummer = scannerRegister.nextInt();
-            scannerRegister.nextLine();
+            int houseNumber = dataToRegister.nextInt();
+            dataToRegister.nextLine();
 
         System.out.println("Stadt: ");
-        String eingabeStadt = scannerRegister.nextLine();
+        String city = dataToRegister.nextLine();
 
         System.out.println("Postleizahl: ");
-        int eingabePostleitzahl = scannerRegister.nextInt();
-        scannerRegister.nextLine();
+        int postalCode = dataToRegister.nextInt();
+        dataToRegister.nextLine();
 
         System.out.println("Land:");
-        String eingabeLand = scannerRegister.nextLine();
+        String country = dataToRegister.nextLine();
 
-        boolean alreadyRegistered = e.checkRegister(eingabeName);
+        boolean alreadyRegistered = e.checkRegister(userName);
 
         if (alreadyRegistered) {
             System.err.println("Sie sind bereits registriert!");
         } else {
-            Address addressRegister = new Address(eingabeStrasse, eingabeHausnummer, eingabeStadt, eingabePostleitzahl, eingabeLand);
+            Address address = new Address(userStreet, houseNumber, city, postalCode, country);
 
-            Customer customer = new Customer(generatedCustomerID, eingabeName, eingabePassword, addressRegister);
+            Customer customer = new Customer(generatedCustomerID, userName, userPassword, address);
             //Sowohl customer als auch user Speicherung
             e.addCustomer(customer);
             e.saveCustomer(customer);
-            User user = new User(generatedCustomerID, eingabeName, eingabePassword);
+            User user = new User(generatedCustomerID, userName, userPassword);
             e.addUser(user);
-            System.out.println("Kunde erfolgreich registriert: " + eingabeName);
+            System.out.println("Kunde erfolgreich registriert: " + userName);
 
         }
         run();
@@ -270,7 +270,6 @@ public class CUI {
                 switch (option) {
                     case 1:
                         e.addNewItemToStock(description, price, itemID, stock, quantity);
-
 
                         System.out.println("Der neue Artikel wurde hinzugefügt. Hier sind die Daten:");
                         System.out.println("Beschreibung: " + description);
@@ -482,11 +481,9 @@ public class CUI {
                 System.err.println(ex.getMessage());
                 exceptionCondition = true;
             }
-
         }
         customerMenu();
     }
-
 
     private void printItems(Map<Item, Integer> items) {
         System.out.println(currentCustomer.getShoppingCart());
@@ -584,13 +581,13 @@ public class CUI {
     }
     public void listLogForItem() {
         System.out.println(e.getItemArrayList());
-        Scanner itemScanner = new Scanner(System.in);
+        Scanner item = new Scanner(System.in);
 
         System.out.println("Bitte geben Sie die Artikelnummer ein:");
         int itemID;
 
         try {
-            itemID = itemScanner.nextInt();
+            itemID = item.nextInt();
 
             List<Log> log = e.getLogForItem(itemID);
 

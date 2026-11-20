@@ -8,6 +8,7 @@ public class Log {
     private Date date;
     private int quantity;
     private int itemID;
+
     public Log(int userID, String userName, Date date, int quantity, int itemID) {
         this.userID = userID;
         this.userName = userName;
@@ -33,7 +34,7 @@ public class Log {
         return itemID;
     }
     public String toString() {
-        return "Log:" + "BenutzerID=" + userID+ "|" + "Benutzernamr= " + userName + "|"+  "date=" + date + "|"+
+        return "Log:" + "BenutzerID=" + userID+ "|" + "Benutzername= " + userName + "|"+  "date=" + date + "|"+
                 ", quantity=" + quantity + "|" +
                 ", item='" + itemID;
     }
