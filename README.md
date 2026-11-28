@@ -1,7 +1,7 @@
 # E-Shop Anwenundung in Java
 
 ## Projektziel 
-Im Rahmen des Moduls *Programmieren 2* haben wir innerhalb einer Gruppe bestehend aus 3 Mitgliedern die Aufgabe bekommen eine "Einkaufsanwendung" in Java zu entwickeln.
+Im Rahmen des Moduls *Programmieren 2* haben wir innerhalb einer 3-er Gruppe die Aufgabe bekommen eine "Einkaufsanwendung" in Java zu entwickeln.
 Die Anwendung besteht aus einer kommandozeilenbasierten Benutzeroberfläche (CUI) und einer grafischen Benutzeroberfläche (GUI).
 Während der Entwicklung wurden unterschiedliche Programmierkonzepte angewandt; im Fokus stand die objektorientierte Programmierung.
 
@@ -42,8 +42,9 @@ Mitarbeiter haben folgende Möglichkeiten in dem Mitarbeitermenü:
 
 
 # Wie man das Projekt aufsetzt 
-Entweder über die CUI Klasse starten oder der GUI Klasse.
-* CUI: hierfür wie folgt bis zur CUI Klasse navigieren ModuleClient > cui > CUI Klasse
+Entweder über die CUI oder der GUI Klasse starten.
+* CUI: hierfür wie folgt bis zur CUI Klasse navigieren
+"ModuleClient > cui > CUI Klasse"
 Rechtsklick auf die CUI Klasse und run:
 ![img.png](img.png)
 
@@ -51,7 +52,8 @@ Es sollte sich dann das Terminal öffnen:
 
 ![img_3.png](img_3.png)
 
-* GUI: hierfür wie folgt bis zur GUI Klasse navigieren ModuleClient > gui > GUI Klasse
+* GUI: hierfür wie folgt bis zur GUI Klasse navigieren
+"ModuleClient > gui > GUI Klasse"
 Rechtsklick auf die GUI Klasse und run:
 ![img_1.png](img_1.png)
 
