@@ -46,6 +46,7 @@ Entweder über die CUI oder der GUI Klasse starten.
 * CUI: hierfür wie folgt bis zur CUI Klasse navigieren
 "ModuleClient > cui > CUI Klasse"
 Rechtsklick auf die CUI Klasse und run:
+
 ![img.png](img.png)
 
 Es sollte sich dann das Terminal öffnen:
