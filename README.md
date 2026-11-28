@@ -1,9 +1,9 @@
 # E-Shop Anwenundung in Java
 
 ## Projektziel 
-Im Rahmen des Moduls *Porgammieren 2* haben wir innerhlab einer Gruppe bestehend aus 3 Mitgliedern die Aufgabe bekommen eine "Einkaufsanwendung" in Java zu entwickeln.
+Im Rahmen des Moduls *Programmieren 2* haben wir innerhalb einer Gruppe bestehend aus 3 Mitgliedern die Aufgabe bekommen eine "Einkaufsanwendung" in Java zu entwickeln.
 Die Anwendung besteht aus einer kommandozeilenbasierten Benutzeroberfläche (CUI) und einer grafischen Benutzeroberfläche (GUI).
-Wärhend der Entwicklung wurden unterschiedliche Programmierkonzepte angewandt; im Fokus stand die objektorientierte Programmierung.
+Während der Entwicklung wurden unterschiedliche Programmierkonzepte angewandt; im Fokus stand die objektorientierte Programmierung.
 
 # Verwendete Technologien 
 ## Java 
@@ -19,7 +19,7 @@ Nach erfolgreichem Login wird der Benutzer abhängig von seinem Benutzertyp zum 
 
 # Menüoptionen
 ## Startmenü
-Das Startmenü bietet die Möglichkeit sich als Kunde zu registrieren, sich einzuloggen oder sich die Artikel aus dem E-Shop anzeigen zu lassen.
+Das Startmenü bietet die Möglichkeit sich, als Kunde zu registrieren, sich einzuloggen oder sich die Artikel aus dem E-Shop anzeigen zu lassen.
 
 ## Kundenmenü
 Der Kunde hat folgende Möglichkeiten in dem Kundenmenü:
@@ -29,13 +29,13 @@ Der Kunde hat folgende Möglichkeiten in dem Kundenmenü:
 * Artikel aus dem Warenkorb entnehmen 
 * Warenkorb leeren
 * Checkout
-* Artiekl ausgeben (Einsicht zu den Artikeln im E-Shop)
+* Artikel ausgeben (Einsicht zu den Artikeln im E-Shop)
 
 ## Mitarbeitermenü
-Mitarbieter haben folgende Möglichkeiten in dem Mitarbeitermenü:
+Mitarbeiter haben folgende Möglichkeiten in dem Mitarbeitermenü:
 * Logout
 * Mitarbeiter registrieren (nur nach Login eines Mitarbeiters möglich)
-* Artiekl ausgeben (Einsicht zu den Artikeln im E-Shop)
+* Artikel ausgeben (Einsicht zu den Artikeln im E-Shop)
 * Neue Artikel anlegen
 * Artikelbestand erhöhen/verringern
 * Log für Artikel einsehen
