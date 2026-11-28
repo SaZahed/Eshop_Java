@@ -1,4 +1,4 @@
-E-Shop Anwenundung in Java
+# E-Shop Anwenundung in Java
 
 ## Projektziel 
 Im Rahmen des Moduls *Porgammieren 2* haben wir innerhlab einer Gruppe bestehend aus 3 Mitgliedern die Aufgabe bekommen eine "Einkaufsanwendung" in Java zu entwickeln.
